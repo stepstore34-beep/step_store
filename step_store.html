@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>STEP STORE | متجر إلكتروني</title>
+  <!-- أيقونة التبويب (Favicon) مطابقة للوجو الجديد -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%2340F3FF'/%3E%3Cstop offset='100%25' stop-color='%2300A8CC'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='200' height='200' rx='44' fill='%23043244'/%3E%3Crect x='10' y='10' width='180' height='180' rx='36' fill='none' stroke='%23074963' stroke-width='4'/%3E%3Ctext x='100' y='92' text-anchor='middle' fill='url(%23g)' font-family='Arial, sans-serif' font-weight='900' font-size='48'%3ESTEP%3C/text%3E%3Cpath d='M52 72 Q65 55 76 35 M65 37 L77 33 L79 46' fill='none' stroke='%2340F3FF' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ctext x='100' y='132' text-anchor='middle' fill='url(%23g)' font-family='Arial, sans-serif' font-weight='800' font-size='32'%3ESTORE%3C/text%3E%3Ctext x='100' y='166' text-anchor='middle' fill='%2329D8F5' font-family='Tahoma, sans-serif' font-weight='700' font-size='21'%3Eمتجر إلكتروني%3C/text%3E%3C/svg%3E" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Cairo & Tajawal -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            cairo: ['Cairo', 'sans-serif'],
+            tajawal: ['Tajawal', 'sans-serif'],
+          },
+          colors: {
+            navy: {
+              950: '#021C27',
+              900: '#043244',
+              800: '#07445C',
+              700: '#0B5775',
+            },
+            accent: {
+              DEFAULT: '#00B8D9',
+              hover: '#009BB8',
+              light: '#00E5FF',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      font-family: 'Cairo', sans-serif;
+      background-color: #021C27;
+      color: #F8FAFC;
+      overflow-x: hidden;
+    }
+    .scrollbar-hide::-webkit-scrollbar {
+      display: none;
+    }
+    .scrollbar-hide {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    @keyframes slideInRight {
+      from { transform: translateX(-100%); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+    .drawer-enter {
+      animation: slideInRight 0.3s ease-out forwards;
+    }
+    .cyan-glow {
+      box-shadow: 0 0 28px rgba(0, 229, 255, 0.22);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-accent selection:text-navy-950">
+
+  <!-- الشريط العلوي التنبيهي -->
+  <div class="bg-gradient-to-l from-navy-900 via-accent to-navy-800 text-white text-xs sm:text-sm py-2 px-4 text-center font-bold tracking-wide border-b border-accent-light/20">
+    <span>⚡ شحن مجاني للطلبات فوق 1500 ج.م | خصومات تصل إلى 30% بمناسبة افتتاح STEP STORE ⚡</span>
+  </div>
+
+  <!-- الهيدر الرئيسي (Header) -->
+  <header class="sticky top-0 z-40 bg-navy-900/95 backdrop-blur-md border-b border-accent/20 shadow-lg">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        
+        <!-- اللوجو SVG المطابق + اسم المتجر + زر رفع لوجو مخصص -->
+        <div class="flex items-center gap-3.5">
+          <div id="logo-container" class="relative group w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-navy-900 flex items-center justify-center cyan-glow overflow-hidden border border-accent-light/30 shrink-0">
+            <!-- صورة اللوجو المخصصة (تظهر عند الرفع) -->
+            <img id="custom-logo-img" src="" alt="STEP STORE Logo" class="hidden w-full h-full object-cover" />
+            <!-- أيقونة SVG مطابقة تماماً للوجو المرفق -->
+            <svg id="default-logo-svg" viewBox="0 0 200 200" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="headerCyanGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#5CEFFF" />
+                  <stop offset="55%" stop-color="#00E5FF" />
+                  <stop offset="100%" stop-color="#00A3C4" />
+                </linearGradient>
+                <filter id="softGlow" x="-20%" y="-20%" width="140%" height="140%">
+                  <feGaussianBlur stdDeviation="2.5" result="blur" />
+                  <feComposite in="SourceGraphic" in2="blur" operator="over" />
+                </filter>
+              </defs>
+              <!-- الخلفية البترولية الداكنة -->
+              <rect width="200" height="200" rx="42" fill="#043244" />
+              <!-- الإطار الداخلي -->
+              <rect x="10" y="10" width="180" height="180" rx="34" fill="none" stroke="#084B66" stroke-width="4" />
+              <!-- كلمة STEP -->
+              <text x="102" y="92" text-anchor="middle" fill="url(#headerCyanGrad)" filter="url(#softGlow)" font-family="Arial, Helvetica, sans-serif" font-weight="900" font-size="47" letter-spacing="1">STEP</text>
+              <!-- السهم الصاعد المدمج من حرف S نحو حرف T -->
+              <path d="M47 72 Q62 56 75 34" fill="none" stroke="#5CEFFF" stroke-width="6.5" stroke-linecap="round" />
+              <path d="M63 36 L76 32 L79 45" fill="none" stroke="#5CEFFF" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" />
+              <!-- كلمة STORE -->
+              <text x="100" y="132" text-anchor="middle" fill="url(#headerCyanGrad)" font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="31" letter-spacing="1.5">STORE</text>
+              <!-- عبارة متجر إلكتروني -->
+              <text x="100" y="166" text-anchor="middle" fill="#2CE6FF" font-family="Cairo, Tahoma, sans-serif" font-weight="800" font-size="21">متجر إلكتروني</text>
+            </svg>
+
+            <!-- زر سريع لتغيير اللوجو -->
+            <label for="logo-upload" title="تغيير صورة اللوجو" class="absolute inset-0 bg-navy-950/75 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center cursor-pointer text-[10px] text-accent-light font-bold text-center p-1">
+              <i class="fa-solid fa-camera text-sm"></i>
+            </label>
+            <input type="file" id="logo-upload" accept="image/*" class="hidden" onchange="handleImageUpload(event, 'logo')" />
+          </div>
+
+          <div>
+            <div class="flex items-center gap-2">
+              <h1 class="text-xl sm:text-2xl font-black tracking-wider text-white">STEP <span class="text-accent-light">STORE</span></h1>
+              <span class="hidden sm:inline-block bg-accent-light/15 text-accent-light text-[11px] font-bold px-2.5 py-0.5 rounded-full border border-accent-light/30">متجر إلكتروني</span>
+            </div>
+            <p class="text-xs text-cyan-100/75 font-tajawal">خطوتك الأولى نحو الأناقة والراحة</p>
+          </div>
+        </div>
+
+        <!-- شريط البحث -->
+        <div class="order-3 md:order-2 w-full md:w-96 lg:w-[440px]">
+          <div class="relative">
+            <input 
+              type="text" 
+              id="search-input" 
+              oninput="filterProducts()"
+              placeholder="ابحث عن حذاء رياضي، كاجوال، رانينج..." 
+              class="w-full bg-navy-950/80 border border-navy-700 text-white placeholder-cyan-200/40 text-sm rounded-xl py-2.5 pr-10 pl-4 focus:outline-none focus:border-accent-light focus:ring-1 focus:ring-accent-light transition"
+            />
+            <i class="fa-solid fa-magnifying-glass absolute right-3.5 top-1/2 -translate-y-1/2 text-accent-light/70 text-sm"></i>
+          </div>
+        </div>
+
+        <!-- أزرار التحكم والسلة -->
+        <div class="order-2 md:order-3 flex items-center gap-2.5">
+          <!-- زر رفع صورة المتجر (البانر) -->
+          <label for="banner-upload" class="cursor-pointer bg-navy-800 hover:bg-navy-700 text-cyan-50 border border-navy-700 hover:border-accent-light/50 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-2 transition">
+            <i class="fa-solid fa-image text-accent-light"></i>
+            <span class="hidden sm:inline">تغيير صورة الواجهة</span>
+          </label>
+          <input type="file" id="banner-upload" accept="image/*" class="hidden" onchange="handleImageUpload(event, 'banner')" />
+
+          <!-- زر السلة -->
+          <button onclick="toggleCart(true)" class="relative bg-gradient-to-l from-accent to-accent-light hover:opacity-95 text-navy-950 px-4 py-2.5 rounded-xl font-black text-sm flex items-center gap-2.5 shadow-lg shadow-accent/25 transition transform active:scale-95">
+            <i class="fa-solid fa-bag-shopping text-base"></i>
+            <span class="hidden sm:inline">السلة</span>
+            <span id="header-cart-total" class="hidden lg:inline text-xs bg-navy-950/20 px-2 py-0.5 rounded-lg font-extrabold">0 ج.م</span>
+            <span id="header-cart-badge" class="bg-navy-950 text-accent-light text-xs font-black w-5 h-5 rounded-full flex items-center justify-center">0</span>
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </header>
+
+  <!-- قسم البانر الرئيسي (Hero Section) مع اللوجو الرسمي كواجهة افتراضية -->
+  <section class="relative bg-gradient-to-b from-navy-900 via-navy-900/70 to-navy-950 border-b border-navy-800 overflow-hidden">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        
+        <!-- النص الترويجي -->
+        <div class="lg:col-span-6 space-y-5 text-center lg:text-right">
+          <div class="inline-flex items-center gap-2 bg-navy-800/90 border border-accent-light/30 px-3.5 py-1.5 rounded-full text-xs font-bold text-accent-light">
+            <i class="fa-solid fa-bolt"></i>
+            <span>تشكيلة 2026 الجديدة متوفرة الآن (27 موديل حصري)</span>
+          </div>
+          <h2 class="text-3xl sm:text-5xl font-black text-white leading-tight">
+            كل خطوة ليها <span class="text-transparent bg-clip-text bg-gradient-to-l from-accent-light to-cyan-300">ستايل وقوة</span> مع STEP STORE
+          </h2>
+          <p class="text-cyan-100/80 text-sm sm:text-base font-tajawal leading-relaxed max-w-xl mx-auto lg:mx-0">
+            اكتشف أكبر تشكيلة من السنيكرز، أحذية الجري، الكاجوال، والكلاسيك بأعلى خامات وأفضل أسعار في مصر مع توصيل سريع لجميع المحافظات.
+          </p>
+          <div class="flex flex-wrap items-center justify-center lg:justify-start gap-3 pt-2">
+            <a href="#products-section" class="bg-gradient-to-l from-accent to-accent-light hover:opacity-95 text-navy-950 font-black px-6 py-3 rounded-xl shadow-lg shadow-accent/25 transition flex items-center gap-2">
+              <span>تسوق الـ 27 منتج الآن</span>
+              <i class="fa-solid fa-arrow-down"></i>
+            </a>
+            <label for="banner-upload" class="cursor-pointer bg-navy-800 hover:bg-navy-700 text-white border border-navy-700 hover:border-accent-light/50 font-semibold px-5 py-3 rounded-xl transition flex items-center gap-2">
+              <i class="fa-solid fa-cloud-arrow-up text-accent-light"></i>
+              <span>رفع صورة مخصصة للواجهة</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- مساحة عرض الهوية الرسمية / صورة المتجر -->
+        <div class="lg:col-span-6">
+          <div id="hero-banner-box" class="relative rounded-3xl overflow-hidden bg-gradient-to-br from-slate-200 via-slate-100 to-slate-300 border-2 border-accent-light/40 transition aspect-[16/10] flex items-center justify-center shadow-2xl cyan-glow group">
+            
+            <!-- بطاقة الهوية البصرية الرسمية المطابقة للصورة المرفقة (تظهر افتراضياً) -->
+            <div id="hero-brand-showcase" class="w-full h-full flex items-center justify-center p-6 sm:p-8 bg-[radial-gradient(circle_at_center,#f8fafc_0%,#cbd5e1_100%)]">
+              <svg viewBox="0 0 260 260" class="w-48 h-48 sm:w-60 sm:h-60 drop-shadow-[0_18px_24px_rgba(4,50,68,0.45)] transition duration-500 group-hover:scale-105" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <linearGradient id="heroCardBg" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#053E54" />
+                    <stop offset="100%" stop-color="#022533" />
+                  </linearGradient>
+                  <linearGradient id="heroCyanText" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#66F4FF" />
+                    <stop offset="50%" stop-color="#00E5FF" />
+                    <stop offset="100%" stop-color="#009BB8" />
+                  </linearGradient>
+                  <filter id="heroGlow" x="-20%" y="-20%" width="140%" height="140%">
+                    <feGaussianBlur stdDeviation="3" result="blur" />
+                    <feComposite in="SourceGraphic" in2="blur" operator="over" />
+                  </filter>
+                </defs>
+                <!-- المربع ذو الزوايا الدائرية -->
+                <rect x="10" y="10" width="240" height="240" rx="52" fill="url(#heroCardBg)" />
+                <!-- الإطار الداخلي الغائر -->
+                <rect x="22" y="22" width="216" height="216" rx="42" fill="none" stroke="#0A5470" stroke-width="5" />
+                <!-- كلمة STEP -->
+                <text x="132" y="118" text-anchor="middle" fill="url(#heroCyanText)" filter="url(#heroGlow)" font-family="Arial, Helvetica, sans-serif" font-weight="900" font-size="60" letter-spacing="1.5">STEP</text>
+                <!-- السهم الصاعد المدمج مع حرف S وحرف T -->
+                <path d="M62 93 Q80 73 97 46" fill="none" stroke="#66F4FF" stroke-width="8" stroke-linecap="round" />
+                <path d="M82 48 L98 43 L102 59" fill="none" stroke="#66F4FF" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" />
+                <!-- كلمة STORE -->
+                <text x="130" y="170" text-anchor="middle" fill="url(#heroCyanText)" font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="40" letter-spacing="2">STORE</text>
+                <!-- عبارة متجر إلكتروني -->
+                <text x="130" y="212" text-anchor="middle" fill="#33E8FF" font-family="Cairo, Tahoma, sans-serif" font-weight="800" font-size="27">متجر إلكتروني</text>
+              </svg>
+            </div>
+
+            <!-- صورة مخصصة يرفعها المستخدم (مخفية افتراضياً وتظهر عند الرفع) -->
+            <img 
+              id="hero-banner-img" 
+              src="" 
+              alt="STEP STORE Custom Banner" 
+              class="hidden w-full h-full object-cover transition duration-500 group-hover:scale-105"
+            />
+
+            <!-- شريط تراكب أنيق -->
+            <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-navy-950/95 via-navy-950/60 to-transparent flex items-end justify-between p-4 sm:p-5">
+              <div>
+                <span class="bg-accent-light text-navy-950 text-xs font-black px-2.5 py-1 rounded-lg">الهوية الرسمية</span>
+                <p id="banner-caption" class="text-white font-bold text-sm sm:text-base mt-1.5">STEP STORE — متجر إلكتروني</p>
+              </div>
+              <label for="banner-upload" class="cursor-pointer bg-navy-900/90 hover:bg-navy-800 backdrop-blur-md text-accent-light text-xs font-bold px-3.5 py-2 rounded-xl border border-accent-light/40 transition">
+                <i class="fa-solid fa-pen-to-square ml-1"></i> تغيير الصورة
+              </label>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- المحتوى الرئيسي: الفلاتر وشبكة الـ 27 منتج -->
+  <main id="products-section" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-10">
+    
+    <!-- شريط التصنيفات وعداد المنتجات -->
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
+      <div class="flex items-center gap-2 overflow-x-auto scrollbar-hide pb-2 md:pb-0" id="category-tabs">
+        <button onclick="setCategory('الكل')" data-cat="الكل" class="cat-btn active bg-accent-light text-navy-950 px-4 py-2 rounded-xl text-sm font-black whitespace-nowrap transition">الكل (27)</button>
+        <button onclick="setCategory('أحذية رياضية')" data-cat="أحذية رياضية" class="cat-btn bg-navy-900 hover:bg-navy-800 text-cyan-100 px-4 py-2 rounded-xl text-sm font-bold whitespace-nowrap border border-navy-700 transition">أحذية رياضية</button>
+        <button onclick="setCategory('كاجوال')" data-cat="كاجوال" class="cat-btn bg-navy-900 hover:bg-navy-800 text-cyan-100 px-4 py-2 rounded-xl text-sm font-bold whitespace-nowrap border border-navy-700 transition">كاجوال</button>
+        <button onclick="setCategory('جري')" data-cat="جري" class="cat-btn bg-navy-900 hover:bg-navy-800 text-cyan-100 px-4 py-2 rounded-xl text-sm font-bold whitespace-nowrap border border-navy-700 transition">جري</button>
+        <button onclick="setCategory('كلاسيك')" data-cat="كلاسيك" class="cat-btn bg-navy-900 hover:bg-navy-800 text-cyan-100 px-4 py-2 rounded-xl text-sm font-bold whitespace-nowrap border border-navy-700 transition">كلاسيك</button>
+        <button onclick="setCategory('إكسسوارات الأحذية')" data-cat="إكسسوارات الأحذية" class="cat-btn bg-navy-900 hover:bg-navy-800 text-cyan-100 px-4 py-2 rounded-xl text-sm font-bold whitespace-nowrap border border-navy-700 transition">إكسسوارات الأحذية</button>
+      </div>
+
+      <div class="text-xs sm:text-sm text-cyan-200/70 font-semibold">
+        عرض <span id="visible-count" class="text-accent-light font-bold">27</span> منتج متاح
+      </div>
+    </div>
+
+    <!-- شبكة المنتجات (27 منتج) -->
+    <div id="products-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+      <!-- يتم حقن البطاقات عبر JavaScript -->
+    </div>
+
+    <!-- رسالة في حالة عدم وجود نتائج بحث -->
+    <div id="empty-search" class="hidden text-center py-16 bg-navy-900 rounded-3xl border border-navy-800 mt-6">
+      <i class="fa-solid fa-box-open text-4xl text-accent-light/60 mb-3"></i>
+      <h3 class="text-lg font-bold text-white">لم نجد منتجات مطابقة لبحثك</h3>
+      <p class="text-sm text-cyan-200/70 mt-1">جرّب البحث بكلمة أخرى أو اختر تصنيف "الكل"</p>
+      <button onclick="resetFilters()" class="mt-4 bg-accent-light text-navy-950 px-5 py-2 rounded-xl text-sm font-black">عرض جميع المنتجات</button>
+    </div>
+
+  </main>
+
+  <!-- الفوتر وروابط السوشيال ميديا المطلوبة للمشروع -->
+  <footer class="bg-navy-900 border-t border-navy-800 mt-16">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-8 items-center text-center md:text-right">
+        
+        <!-- بيانات المتجر مع اللوجو SVG -->
+        <div>
+          <div class="flex items-center justify-center md:justify-start gap-3 mb-3">
+            <div class="w-11 h-11 rounded-xl overflow-hidden border border-accent-light/30 shadow">
+              <svg viewBox="0 0 200 200" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+                <rect width="200" height="200" rx="40" fill="#043244" />
+                <rect x="10" y="10" width="180" height="180" rx="32" fill="none" stroke="#0A5470" stroke-width="5" />
+                <text x="102" y="92" text-anchor="middle" fill="#00E5FF" font-family="Arial, sans-serif" font-weight="900" font-size="47">STEP</text>
+                <path d="M47 72 Q62 56 75 34 M63 36 L76 32 L79 45" fill="none" stroke="#5CEFFF" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" />
+                <text x="100" y="132" text-anchor="middle" fill="#00E5FF" font-family="Arial, sans-serif" font-weight="800" font-size="31">STORE</text>
+                <text x="100" y="166" text-anchor="middle" fill="#2CE6FF" font-family="Cairo, Tahoma, sans-serif" font-weight="800" font-size="21">متجر إلكتروني</text>
+              </svg>
+            </div>
+            <span class="text-xl font-black text-white">STEP <span class="text-accent-light">STORE</span></span>
+          </div>
+          <p class="text-sm text-cyan-100/75 font-tajawal leading-relaxed">
+            متجرك الأول للأحذية الرياضية والكاجوال والكلاسيك. جودة عالية، تصميمات عصرية، وتوصيل سريع لباب البيت.
+          </p>
+        </div>
+
+        <!-- روابط السوشيال ميديا (تيك توك - إنستجرام - فيسبوك) -->
+        <div class="flex flex-col items-center">
+          <h4 class="text-sm font-bold text-white mb-3">تابعنا وشاهد أحدث الريلز والعروض</h4>
+          <div class="flex items-center gap-3">
+            <a href="https://www.tiktok.com" target="_blank" rel="noopener noreferrer" class="w-11 h-11 rounded-xl bg-navy-950 hover:bg-black text-accent-light hover:text-white border border-navy-700 flex items-center justify-center text-lg transition transform hover:-translate-y-1" title="TikTok">
+              <i class="fa-brands fa-tiktok"></i>
+            </a>
+            <a href="https://www.instagram.com" target="_blank" rel="noopener noreferrer" class="w-11 h-11 rounded-xl bg-navy-950 hover:bg-gradient-to-tr hover:from-amber-500 hover:via-pink-500 hover:to-purple-600 text-accent-light hover:text-white border border-navy-700 flex items-center justify-center text-lg transition transform hover:-translate-y-1" title="Instagram">
+              <i class="fa-brands fa-instagram"></i>
+            </a>
+            <a href="https://www.facebook.com" target="_blank" rel="noopener noreferrer" class="w-11 h-11 rounded-xl bg-navy-950 hover:bg-blue-600 text-accent-light hover:text-white border border-navy-700 flex items-center justify-center text-lg transition transform hover:-translate-y-1" title="Facebook">
+              <i class="fa-brands fa-facebook-f"></i>
+            </a>
+          </div>
+        </div>
+
+        <!-- معلومات المشروع -->
+        <div class="md:text-left">
+          <div class="inline-block bg-navy-950/90 border border-navy-700 rounded-2xl p-4 text-xs text-cyan-100 space-y-1">
+            <p class="font-bold text-accent-light">مشروع مادة: مبادئ الأعمال الإلكترونية</p>
+            <p>إشراف: د/ محمد السيد</p>
+            <p class="text-cyan-200/60">© 2026 STEP STORE - متجر إلكتروني</p>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </footer>
+
+  <!-- درج السلة الجانبي ونموذج إتمام الطلب (Slide-over Cart & Checkout Drawer) -->
+  <div id="cart-overlay" onclick="toggleCart(false)" class="fixed inset-0 bg-navy-950/80 backdrop-blur-sm z-50 hidden transition-opacity"></div>
+  
+  <aside id="cart-drawer" class="fixed top-0 left-0 h-full w-full sm:w-[440px] bg-navy-900 border-r border-navy-700 z-50 hidden flex-col shadow-2xl">
+    <!-- رأس السلة -->
+    <div class="p-5 border-b border-navy-800 flex items-center justify-between bg-navy-950">
+      <div class="flex items-center gap-2.5">
+        <i class="fa-solid fa-bag-shopping text-accent-light text-xl"></i>
+        <h3 class="text-lg font-extrabold text-white">سلة المشتريات</h3>
+        <span id="drawer-count" class="bg-accent-light/20 text-accent-light text-xs font-bold px-2.5 py-0.5 rounded-full">0</span>
+      </div>
+      <button onclick="toggleCart(false)" class="w-9 h-9 rounded-xl bg-navy-800 hover:bg-navy-700 text-cyan-100 flex items-center justify-center transition">
+        <i class="fa-solid fa-xmark text-lg"></i>
+      </button>
+    </div>
+
+    <!-- محتوى السلة القابل للتمرير -->
+    <div class="flex-1 overflow-y-auto p-5 space-y-6">
+      
+      <!-- قائمة المنتجات في السلة -->
+      <div id="cart-items-container" class="space-y-3">
+        <!-- يتم تعبئتها عبر JS -->
+      </div>
+
+      <!-- حالة السلة الفارغة -->
+      <div id="empty-cart-state" class="text-center py-12">
+        <div class="w-16 h-16 rounded-2xl bg-navy-800 text-accent-light/60 flex items-center justify-center text-2xl mx-auto mb-3">
+          <i class="fa-solid fa-cart-arrow-down"></i>
+        </div>
+        <h4 class="font-bold text-white">سلة المشتريات فارغة</h4>
+        <p class="text-xs text-cyan-200/70 mt-1">اختر حذاءك المفضل من القائمة وأضفه للسلة</p>
+      </div>
+
+      <!-- ملخص الحساب + نموذج إتمام الطلب (يظهر عند وجود منتجات) -->
+      <div id="checkout-section" class="hidden space-y-5 pt-4 border-t border-navy-800">
+        
+        <!-- تفاصيل الفاتورة -->
+        <div class="bg-navy-950/70 rounded-2xl p-4 space-y-2.5 text-sm border border-navy-700">
+          <div class="flex justify-between text-cyan-100/80">
+            <span>المجموع الفرعي:</span>
+            <span id="cart-subtotal" class="font-bold text-white">0 ج.م</span>
+          </div>
+          <div class="flex justify-between text-cyan-100/80">
+            <span>مصاريف الشحن:</span>
+            <span id="cart-shipping" class="font-bold text-emerald-400">60 ج.م</span>
+          </div>
+          <div class="border-t border-navy-800 pt-2.5 flex justify-between text-base font-black text-white">
+            <span>الإجمالي النهائي:</span>
+            <span id="cart-final-total" class="text-accent-light">0 ج.م</span>
+          </div>
+        </div>
+
+        <!-- نموذج بيانات العميل لإتمام الطلب -->
+        <form id="checkout-form" onsubmit="submitOrder(event)" class="space-y-3.5">
+          <h4 class="font-extrabold text-white text-sm flex items-center gap-2">
+            <i class="fa-solid fa-truck-fast text-accent-light"></i>
+            <span>بيانات التوصيل وإتمام الطلب</span>
+          </h4>
+
+          <div>
+            <label class="block text-xs text-cyan-100 mb-1">الاسم بالكامل *</label>
+            <input type="text" id="cust-name" required placeholder="مثال: أحمد محمد علي" class="w-full bg-navy-950/80 border border-navy-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-accent-light" />
+          </div>
+
+          <div>
+            <label class="block text-xs text-cyan-100 mb-1">رقم الموبايل (واتساب) *</label>
+            <input type="tel" id="cust-phone" required placeholder="010xxxxxxxx" class="w-full bg-navy-950/80 border border-navy-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-accent-light" />
+          </div>
+
+          <div>
+            <label class="block text-xs text-cyan-100 mb-1">المحافظة والعنوان بالتفصيل *</label>
+            <input type="text" id="cust-address" required placeholder="القاهرة - مدينة نصر - شارع..." class="w-full bg-navy-950/80 border border-navy-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-accent-light" />
+          </div>
+
+          <div>
+            <label class="block text-xs text-cyan-100 mb-1">طريقة الدفع *</label>
+            <select id="cust-payment" class="w-full bg-navy-950/80 border border-navy-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-accent-light">
+              <option value="الدفع عند الاستلام (COD)">الدفع عند الاستلام (COD)</option>
+              <option value="إنستاباي (InstaPay)">تحويل إنستاباي (InstaPay)</option>
+            </select>
+          </div>
+
+          <button type="submit" class="w-full bg-gradient-to-l from-accent to-accent-light hover:opacity-95 text-navy-950 font-black py-3.5 rounded-xl shadow-lg shadow-accent/25 transition flex items-center justify-center gap-2 text-sm">
+            <i class="fa-solid fa-circle-check"></i>
+            <span>تأكيد وإتمام الطلب الآن</span>
+          </button>
+        </form>
+
+      </div>
+    </div>
+  </aside>
+
+  <!-- نافذة إيصال تأكيد الطلب (Order Confirmation Modal) -->
+  <div id="order-modal" class="fixed inset-0 bg-navy-950/85 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-navy-900 border border-accent-light/40 rounded-3xl max-w-md w-full p-6 sm:p-8 text-center shadow-2xl space-y-4">
+      <div class="w-16 h-16 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 flex items-center justify-center text-3xl mx-auto">
+        <i class="fa-solid fa-check"></i>
+      </div>
+      <h3 class="text-2xl font-black text-white">تم استلام طلبك بنجاح!</h3>
+      <p class="text-sm text-cyan-100 font-tajawal">شكراً لتسوقك من <span class="text-accent-light font-bold">STEP STORE</span>. سنتواصل معك قريباً لتأكيد الشحن.</p>
+      
+      <div id="receipt-details" class="bg-navy-950/80 rounded-2xl p-4 text-right text-xs sm:text-sm space-y-2 border border-navy-700">
+        <!-- تفاصيل الإيصال -->
+      </div>
+
+      <button onclick="closeOrderModal()" class="w-full bg-gradient-to-l from-accent to-accent-light hover:opacity-95 text-navy-950 font-black py-3 rounded-xl transition">
+        متابعة التسوق في المتجر
+      </button>
+    </div>
+  </div>
+
+  <!-- إشعار منبثق (Toast Notification) -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 bg-navy-900 border border-accent-light text-white px-4 py-3 rounded-2xl shadow-2xl flex items-center gap-3 transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none">
+    <span class="w-8 h-8 rounded-xl bg-accent-light text-navy-950 flex items-center justify-center text-sm font-bold">
+      <i class="fa-solid fa-check"></i>
+    </span>
+    <div>
+      <p id="toast-title" class="text-xs sm:text-sm font-bold">تمت الإضافة للسلة</p>
+      <p id="toast-desc" class="text-[11px] text-cyan-200"></p>
+    </div>
+  </div>
+
+  <!-- كود JavaScript التفاعلي للمتجر -->
+  <script>
+    // بيانات الـ 27 منتج لمتجر STEP STORE
+    const products = [
+      { id: 1, name: "سنيكرز إير فورس أبيض كلاسيك", category: "كاجوال", price: 950, oldPrice: 1200, badge: "الأكثر مبيعاً", desc: "تصميم جلد أبيض أنيق يناسب جميع الإطلالات اليومية.", img: "https://images.unsplash.com/photo-1549298916-b41d501d3772?auto=format&fit=crop&w=600&q=80" },
+      { id: 2, name: "حذاء جري الترا بوست برو", category: "جري", price: 1350, oldPrice: 1650, badge: "خصم 18%", desc: "نعل مرن ممتص للصدمات مصمم لمسافات الجري الطويلة.", img: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=600&q=80" },
+      { id: 3, name: "سنيكرز جوردن هاي ريد", category: "أحذية رياضية", price: 1550, oldPrice: 1900, badge: "إصدار خاص", desc: "رقبة مرتفعة مع خامات فاخرة وثبات مثالي على الأرض.", img: "https://images.unsplash.com/photo-1514989940723-e8e51635b782?auto=format&fit=crop&w=600&q=80" },
+      { id: 4, name: "حذاء كاجوال سويدي كحلي", category: "كاجوال", price: 880, oldPrice: null, badge: null, desc: "شمواه ناعم باللون الكحلي مع نعل مطاطي مريح.", img: "https://images.unsplash.com/photo-1525966222134-fcfa99b8ae77?auto=format&fit=crop&w=600&q=80" },
+      { id: 5, name: "حذاء رياضي نايك زوم أسود", category: "أحذية رياضية", price: 1280, oldPrice: 1500, badge: "خصم 15%", desc: "تهوية شبكية ممتازة وخفة وزن عالية للتمارين.", img: "https://images.unsplash.com/photo-1606107557195-0e29a4b5b4aa?auto=format&fit=crop&w=600&q=80" },
+      { id: 6, name: "حذاء كلاسيك جلد طبيعي بني", category: "كلاسيك", price: 1450, oldPrice: 1750, badge: "جلد طبيعي", desc: "لمسة رسمية فاخرة للمناسبات والعمل مع بطانة طبية.", img: "https://images.unsplash.com/photo-1614252235316-8c857d38b5f4?auto=format&fit=crop&w=600&q=80" },
+      { id: 7, name: "سنيكرز تشانكي أبيض ورمادي", category: "كاجوال", price: 1120, oldPrice: 1350, badge: "ترند 2026", desc: "نعل سميك عصري يمنحك طولاً إضافياً وراحة فائقة.", img: "https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a?auto=format&fit=crop&w=600&q=80" },
+      { id: 8, name: "حذاء جري سبرينت فلو نيون", category: "جري", price: 1190, oldPrice: null, badge: "جديد", desc: "وزن خفيف جداً للعدائين مع دعم قوس القدم.", img: "https://images.unsplash.com/photo-1608231387042-66d1773070a5?auto=format&fit=crop&w=600&q=80" },
+      { id: 9, name: "لوفر كلاسيك أسود مطفي", category: "كلاسيك", price: 1290, oldPrice: 1500, badge: null, desc: "سهولة في الارتداء مع تصميم إيطالي راقي.", img: "https://images.unsplash.com/photo-1533867617858-e7b97e060509?auto=format&fit=crop&w=600&q=80" },
+      { id: 10, name: "سنيكرز سكيت بورد أبيض وأسود", category: "كاجوال", price: 790, oldPrice: 950, badge: "سعر مميز", desc: "قماش متين مقاوم للاحتكاك مناسب للاستخدام اليومي.", img: "https://images.unsplash.com/photo-1520256862855-398228c41684?auto=format&fit=crop&w=600&q=80" },
+      { id: 11, name: "حذاء تدريب جيم باور X", category: "أحذية رياضية", price: 1320, oldPrice: null, badge: null, desc: "قاعدة عريضة ثابتة لتمارين الأوزان والكروس فت.", img: "https://images.unsplash.com/photo-1584735175315-9d5df23860e6?auto=format&fit=crop&w=600&q=80" },
+      { id: 12, name: "حذاء جري ماراثون كربون", category: "جري", price: 1750, oldPrice: 2100, badge: "احترافي", desc: "مزود بطبقة دفع مرنة لزيادة سرعة الخطوة.", img: "https://images.unsplash.com/photo-1551107696-a4b0c5a0d9a2?auto=format&fit=crop&w=600&q=80" },
+      { id: 13, name: "سنيكرز ريترو بيج وزيتي", category: "كاجوال", price: 980, oldPrice: 1150, badge: null, desc: "ألوان ترابية هادئة تتناسق مع الجينز والبنطال الكتان.", img: "https://images.unsplash.com/photo-1560769629-975ec94e6a86?auto=format&fit=crop&w=600&q=80" },
+      { id: 14, name: "حذاء أوكسفورد رسمي هافان", category: "كلاسيك", price: 1520, oldPrice: null, badge: "فاخر", desc: "تشطيب يدوي متقن باللون الهافان الجذاب.", img: "https://images.unsplash.com/photo-1449505278894-297fdb3edbc1?auto=format&fit=crop&w=600&q=80" },
+      { id: 15, name: "حذاء سليب أون رياضي رمادي", category: "أحذية رياضية", price: 840, oldPrice: 1000, badge: "مريح جداً", desc: "بدون أربطة، قماش مطاطي يتكيف مع شكل القدم.", img: "https://images.unsplash.com/photo-1515955656352-a1fa3ffcd111?auto=format&fit=crop&w=600&q=80" },
+      { id: 16, name: "حذاء تريل للمشي الجبلي", category: "جري", price: 1490, oldPrice: 1790, badge: "مقاوم للماء", desc: "نعل ذو نتوءات عميقة للثبات على الطرق الوعرة.", img: "https://images.unsplash.com/photo-1543508282-6319a3e2621f?auto=format&fit=crop&w=600&q=80" },
+      { id: 17, name: "سنيكرز تنس كلاسيك أخضر", category: "كاجوال", price: 920, oldPrice: null, badge: null, desc: "تصميم مستوحى من ملاعب التنس الكلاسيكية.", img: "https://images.unsplash.com/photo-1587563871167-1ee9c731aefb?auto=format&fit=crop&w=600&q=80" },
+      { id: 18, name: "حذاء كرة قدم خماسي تيرف", category: "أحذية رياضية", price: 1100, oldPrice: 1300, badge: "للملاعب", desc: "تحكم ممتاز بالكرة وثبات على النجيل الصناعي.", img: "https://images.unsplash.com/photo-1511886929837-354d827aae26?auto=format&fit=crop&w=600&q=80" },
+      { id: 19, name: "تشيلسي بوت شمواه جملي", category: "كلاسيك", price: 1620, oldPrice: 1950, badge: "شتوي أنيق", desc: "تصميم راقي يناسب الإطلالات شبه الرسمية.", img: "https://images.unsplash.com/photo-1638247025967-b4e38f787b76?auto=format&fit=crop&w=600&q=80" },
+      { id: 20, name: "سنيكرز إير ماكس أزرق ملكي", category: "أحذية رياضية", price: 1420, oldPrice: 1680, badge: "خصم 15%", desc: "وسادة هوائية مرئية في الكعب لامتصاص الصدمات.", img: "https://images.unsplash.com/photo-1552346154-21d32810aba3?auto=format&fit=crop&w=600&q=80" },
+      { id: 21, name: "حذاء مشي يومي ألترا لايت", category: "جري", price: 890, oldPrice: 1050, badge: null, desc: "مثالي للمشي لساعات طويلة بدون إجهاد.", img: "https://images.unsplash.com/photo-1460353581641-37baddab0fa2?auto=format&fit=crop&w=600&q=80" },
+      { id: 22, name: "سنيكرز كانفاس أسود بالكامل", category: "كاجوال", price: 720, oldPrice: null, badge: "اقتصادي", desc: "بسيط وعملي للجامعة والمشاوير السريعة.", img: "https://images.unsplash.com/photo-1491553895911-0055eca6402d?auto=format&fit=crop&w=600&q=80" },
+      { id: 23, name: "حذاء ديربي كلاسيك كحلي", category: "كلاسيك", price: 1380, oldPrice: 1600, badge: null, desc: "نعل طبي مرن يجمع بين الفخامة والراحة.", img: "https://images.unsplash.com/photo-1560343090-f0409e92791a?auto=format&fit=crop&w=600&q=80" },
+      { id: 24, name: "طقم العناية وتنظيف السنيكرز", category: "إكسسوارات الأحذية", price: 250, oldPrice: 320, badge: "أساسي", desc: "رغوة تنظيف + فرشاة ناعمة + فوطة مايكروفايبر.", img: "https://images.unsplash.com/photo-1595341888016-a392ef81b7de?auto=format&fit=crop&w=600&q=80" },
+      { id: 25, name: "فرش طبي سيليكون ميموري فوم", category: "إكسسوارات الأحذية", price: 180, oldPrice: 240, badge: "راحة مضاعفة", desc: "يمتص الضغط ويمنح راحة إضافية لأي حذاء.", img: "https://images.unsplash.com/photo-1600185365926-3a2ce3cdb9eb?auto=format&fit=crop&w=600&q=80" },
+      { id: 26, name: "باكيت 5 أزواج شراب رياضي قطن", category: "إكسسوارات الأحذية", price: 220, oldPrice: 280, badge: "عرض التوفير", desc: "قطن مصري 100% مانع للتعرق بألوان متنوعة.", img: "https://images.unsplash.com/photo-1586350977771-b3b0abd50c82?auto=format&fit=crop&w=600&q=80" },
+      { id: 27, name: "سبراي حماية ضد الماء والبقع", category: "إكسسوارات الأحذية", price: 290, oldPrice: null, badge: "حماية كاملة", desc: "يكوّن طبقة غير مرئية تحمي الجلد والشمواه.", img: "https://images.unsplash.com/photo-1605348532760-6753d2c43329?auto=format&fit=crop&w=600&q=80" }
+    ];
+
+    // حالة التطبيق
+    let currentCategory = 'الكل';
+    let selectedSizes = {};
+    let cart = [];
+
+    // تهيئة المقاسات الافتراضية (42)
+    products.forEach(p => {
+      selectedSizes[p.id] = p.category === 'إكسسوارات الأحذية' ? 'مقاس موحد' : '42';
+    });
+
+    // رسم بطاقات المنتجات
+    function renderProducts() {
+      const grid = document.getElementById('products-grid');
+      const searchVal = document.getElementById('search-input').value.trim().toLowerCase();
+      
+      const filtered = products.filter(p => {
+        const matchCat = currentCategory === 'الكل' || p.category === currentCategory;
+        const matchSearch = p.name.toLowerCase().includes(searchVal) || p.desc.toLowerCase().includes(searchVal) || p.category.toLowerCase().includes(searchVal);
+        return matchCat && matchSearch;
+      });
+
+      document.getElementById('visible-count').textContent = filtered.length;
+      const emptyBox = document.getElementById('empty-search');
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '';
+        emptyBox.classList.remove('hidden');
+        return;
+      } else {
+        emptyBox.classList.add('hidden');
+      }
+
+      grid.innerHTML = filtered.map(product => {
+        const isAccessory = product.category === 'إكسسوارات الأحذية';
+        const sizes = isAccessory ? ['مقاس موحد'] : ['40', '41', '42', '43', '44'];
+        const activeSize = selectedSizes[product.id];
+
+        return `
+          <div class="bg-navy-900 border border-navy-800 hover:border-accent-light/60 rounded-2xl overflow-hidden flex flex-col justify-between transition duration-300 hover:-translate-y-1 shadow-lg group">
+            <div>
+              <!-- صورة المنتج -->
+              <div class="relative aspect-[4/3] bg-navy-950 overflow-hidden">
+                <img 
+                  src="${product.img}" 
+                  alt="${product.name}"
+                  loading="lazy"
+                  onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');"
+                  class="w-full h-full object-cover transition duration-500 group-hover:scale-105"
+                />
+                <!-- Fallback أيقونة في حال عدم تحميل الصورة -->
+                <div class="hidden w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-navy-800 to-navy-950 text-cyan-200/70">
+                  <i class="fa-solid fa-shoe-prints text-4xl text-accent-light mb-2"></i>
+                  <span class="text-xs font-bold">STEP STORE</span>
+                </div>
+
+                <!-- شارة التصنيف -->
+                <span class="absolute top-3 right-3 bg-navy-950/85 backdrop-blur-md text-cyan-100 text-[11px] font-bold px-2.5 py-1 rounded-lg border border-accent-light/20">
+                  ${product.category}
+                </span>
+
+                <!-- شارة الخصم / التمييز -->
+                ${product.badge ? `
+                  <span class="absolute top-3 left-3 bg-accent-light text-navy-950 text-[11px] font-black px-2.5 py-1 rounded-lg shadow">
+                    ${product.badge}
+                  </span>
+                ` : ''}
+              </div>
+
+              <!-- تفاصيل المنتج -->
+              <div class="p-4 space-y-2.5">
+                <h3 class="font-extrabold text-white text-base leading-snug line-clamp-1" title="${product.name}">${product.name}</h3>
+                <p class="text-xs text-cyan-100/70 font-tajawal line-clamp-2 min-h-[32px]">${product.desc}</p>
+
+                <!-- اختيار المقاس -->
+                <div class="pt-1">
+                  <span class="block text-[11px] text-cyan-200/70 mb-1.5">المقاس:</span>
+                  <div class="flex flex-wrap gap-1.5">
+                    ${sizes.map(sz => `
+                      <button 
+                        type="button"
+                        onclick="selectSize(${product.id}, '${sz}')"
+                        class="px-2.5 py-1 rounded-lg text-xs font-bold border transition ${
+                          activeSize === sz 
+                            ? 'bg-accent-light text-navy-950 border-accent-light font-black' 
+                            : 'bg-navy-950/70 text-cyan-100 border-navy-700 hover:border-accent-light/50'
+                        }"
+                      >
+                        ${sz}
+                      </button>
+                    `).join('')}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- السعر وزر الإضافة للسلة -->
+            <div class="p-4 pt-0 mt-auto">
+              <div class="flex items-baseline justify-between mb-3 pt-2 border-t border-navy-800">
+                <div>
+                  <span class="text-lg font-black text-accent-light">${product.price.toLocaleString()} ج.م</span>
+                  ${product.oldPrice ? `<span class="text-xs text-cyan-200/40 line-through mr-1.5">${product.oldPrice.toLocaleString()} ج.م</span>` : ''}
+                </div>
+                <span class="text-[11px] text-emerald-400 font-semibold"><i class="fa-solid fa-check-circle ml-0.5"></i> متوفر</span>
+              </div>
+
+              <button 
+                onclick="addToCart(${product.id})"
+                class="w-full bg-navy-800 hover:bg-accent-light text-white hover:text-navy-950 font-extrabold py-2.5 px-4 rounded-xl border border-navy-700 hover:border-accent-light transition flex items-center justify-center gap-2 text-sm active:scale-95"
+              >
+                <i class="fa-solid fa-cart-plus"></i>
+                <span>أضف للسلة</span>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // تغيير التصنيف
+    function setCategory(category) {
+      currentCategory = category;
+      document.querySelectorAll('.cat-btn').forEach(btn => {
+        if (btn.dataset.cat === category) {
+          btn.classList.remove('bg-navy-900', 'text-cyan-100', 'border', 'border-navy-700');
+          btn.classList.add('bg-accent-light', 'text-navy-950', 'font-black');
+        } else {
+          btn.classList.add('bg-navy-900', 'text-cyan-100', 'border', 'border-navy-700');
+          btn.classList.remove('bg-accent-light', 'text-navy-950', 'font-black');
+        }
+      });
+      renderProducts();
+    }
+
+    function filterProducts() {
+      renderProducts();
+    }
+
+    function resetFilters() {
+      document.getElementById('search-input').value = '';
+      setCategory('الكل');
+    }
+
+    // اختيار المقاس
+    function selectSize(productId, size) {
+      selectedSizes[productId] = size;
+      renderProducts();
+    }
+
+    // إضافة للسلة
+    function addToCart(productId) {
+      const product = products.find(p => p.id === productId);
+      const size = selectedSizes[productId];
+      const existingIndex = cart.findIndex(item => item.id === productId && item.size === size);
+
+      if (existingIndex > -1) {
+        cart[existingIndex].qty += 1;
+      } else {
+        cart.push({
+          id: product.id,
+          name: product.name,
+          price: product.price,
+          img: product.img,
+          size: size,
+          qty: 1
+        });
+      }
+
+      updateCartUI();
+      showToast('تمت الإضافة للسلة بنجاح', `${product.name} (مقاس: ${size})`);
+    }
+
+    // تعديل الكمية في السلة
+    function updateQty(index, delta) {
+      cart[index].qty += delta;
+      if (cart[index].qty <= 0) {
+        cart.splice(index, 1);
+      }
+      updateCartUI();
+    }
+
+    // حذف عنصر من السلة
+    function removeFromCart(index) {
+      cart.splice(index, 1);
+      updateCartUI();
+    }
+
+    // تحديث واجهة السلة والحسابات
+    function updateCartUI() {
+      const totalItems = cart.reduce((sum, item) => sum + item.qty, 0);
+      const subtotal = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+      const shipping = subtotal === 0 ? 0 : (subtotal >= 1500 ? 0 : 60);
+      const finalTotal = subtotal + shipping;
+
+      document.getElementById('header-cart-badge').textContent = totalItems;
+      document.getElementById('header-cart-total').textContent = `${subtotal.toLocaleString()} ج.م`;
+      document.getElementById('drawer-count').textContent = totalItems;
+
+      const itemsContainer = document.getElementById('cart-items-container');
+      const emptyState = document.getElementById('empty-cart-state');
+      const checkoutSection = document.getElementById('checkout-section');
+
+      if (cart.length === 0) {
+        itemsContainer.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        checkoutSection.classList.add('hidden');
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+      checkoutSection.classList.remove('hidden');
+
+      itemsContainer.innerHTML = cart.map((item, idx) => `
+        <div class="bg-navy-950/70 border border-navy-700 rounded-2xl p-3 flex items-center gap-3">
+          <img src="${item.img}" onerror="this.src='https://placehold.co/80x80/043244/00E5FF?text=STEP'" alt="${item.name}" class="w-16 h-16 rounded-xl object-cover bg-navy-900 shrink-0" />
+          <div class="flex-1 min-w-0">
+            <h5 class="text-xs sm:text-sm font-bold text-white truncate">${item.name}</h5>
+            <p class="text-[11px] text-cyan-200/70 mt-0.5">المقاس: <span class="text-cyan-50 font-semibold">${item.size}</span></p>
+            <p class="text-xs font-extrabold text-accent-light mt-1">${(item.price * item.qty).toLocaleString()} ج.م</p>
+          </div>
+          <div class="flex flex-col items-end gap-2">
+            <button onclick="removeFromCart(${idx})" class="text-cyan-200/60 hover:text-rose-400 text-xs transition" title="حذف">
+              <i class="fa-solid fa-trash-can"></i>
+            </button>
+            <div class="flex items-center bg-navy-900 rounded-lg border border-navy-700">
+              <button onclick="updateQty(${idx}, 1)" class="w-6 h-6 text-xs font-bold text-white hover:text-accent-light">+</button>
+              <span class="px-2 text-xs font-bold text-white">${item.qty}</span>
+              <button onclick="updateQty(${idx}, -1)" class="w-6 h-6 text-xs font-bold text-white hover:text-accent-light">-</button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+
+      document.getElementById('cart-subtotal').textContent = `${subtotal.toLocaleString()} ج.م`;
+      document.getElementById('cart-shipping').textContent = shipping === 0 ? 'مجاني 🎉' : `${shipping} ج.م`;
+      document.getElementById('cart-final-total').textContent = `${finalTotal.toLocaleString()} ج.م`;
+    }
+
+    // فتح وإغلاق درج السلة
+    function toggleCart(open) {
+      const overlay = document.getElementById('cart-overlay');
+      const drawer = document.getElementById('cart-drawer');
+      if (open) {
+        overlay.classList.remove('hidden');
+        drawer.classList.remove('hidden');
+        drawer.classList.add('flex', 'drawer-enter');
+      } else {
+        overlay.classList.add('hidden');
+        drawer.classList.add('hidden');
+        drawer.classList.remove('flex', 'drawer-enter');
+      }
+    }
+
+    // إتمام الطلب وعرض الإيصال
+    function submitOrder(e) {
+      e.preventDefault();
+      if (cart.length === 0) return;
+
+      const name = document.getElementById('cust-name').value.trim();
+      const phone = document.getElementById('cust-phone').value.trim();
+      const address = document.getElementById('cust-address').value.trim();
+      const payment = document.getElementById('cust-payment').value;
+      const finalTotalText = document.getElementById('cart-final-total').textContent;
+      const orderNum = 'STP-' + Math.floor(100000 + Math.random() * 900000);
+
+      document.getElementById('receipt-details').innerHTML = `
+        <div class="flex justify-between"><span class="text-cyan-200/70">رقم الطلب:</span><span class="font-black text-accent-light">${orderNum}</span></div>
+        <div class="flex justify-between"><span class="text-cyan-200/70">العميل:</span><span class="font-bold text-white">${name}</span></div>
+        <div class="flex justify-between"><span class="text-cyan-200/70">الموبايل:</span><span class="font-bold text-white">${phone}</span></div>
+        <div class="flex justify-between"><span class="text-cyan-200/70">العنوان:</span><span class="font-bold text-white truncate max-w-[200px]">${address}</span></div>
+        <div class="flex justify-between"><span class="text-cyan-200/70">طريقة الدفع:</span><span class="font-bold text-white">${payment}</span></div>
+        <div class="border-t border-navy-800 pt-2 flex justify-between font-black"><span class="text-cyan-100">الإجمالي المدفوع:</span><span class="text-emerald-400">${finalTotalText}</span></div>
+      `;
+
+      // تفريغ السلة وإغلاق الدرج وفتح نافذة التأكيد
+      cart = [];
+      updateCartUI();
+      document.getElementById('checkout-form').reset();
+      toggleCart(false);
+
+      const modal = document.getElementById('order-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeOrderModal() {
+      const modal = document.getElementById('order-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // رفع صورة مخصصة للشعار أو واجهة المتجر ومعاينتها فوراً
+    function handleImageUpload(event, target) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        if (target === 'logo') {
+          const logoImg = document.getElementById('custom-logo-img');
+          const defaultSvg = document.getElementById('default-logo-svg');
+          logoImg.src = e.target.result;
+          logoImg.classList.remove('hidden');
+          defaultSvg.classList.add('hidden');
+          showToast('تم تحديث شعار المتجر', 'تم عرض الصورة المخصصة للشعار');
+        } else if (target === 'banner') {
+          const bannerImg = document.getElementById('hero-banner-img');
+          const brandShowcase = document.getElementById('hero-brand-showcase');
+          bannerImg.src = e.target.result;
+          bannerImg.classList.remove('hidden');
+          brandShowcase.classList.add('hidden');
+          showToast('تم تحديث صورة الواجهة', 'تم عرض الصورة المخصصة بنجاح');
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+
+    // إظهار الإشعار المنبثق
+    let toastTimeout;
+    function showToast(title, desc) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-title').textContent = title;
+      document.getElementById('toast-desc').textContent = desc;
+      
+      toast.classList.remove('translate-y-24', 'opacity-0');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.add('translate-y-24', 'opacity-0');
+      }, 2800);
+    }
+
+    // التشغيل الأولي عند تحميل الصفحة
+    window.addEventListener('DOMContentLoaded', () => {
+      renderProducts();
+      updateCartUI();
+    });
+  </script>
+</body>
+</html>
